@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CaseTrace.Api/CaseTrace.Api.csproj" />
+  <Project Path="CaseTrace.Domain/CaseTrace.Domain.csproj" />
+  <Project Path="CaseTrace.Infrastructure/CaseTrace.Infrastructure.csproj" />
+  <Project Path="CaseTrace.Tests/CaseTrace.Tests.csproj" />
+</Solution>
