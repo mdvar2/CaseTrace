@@ -1,0 +1,48 @@
+name: CaseTrace CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (restore locked, build, test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET from global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Fails if a package changed without its lockfile being updated.
+      - name: Restore (locked mode)
+        run: dotnet restore CaseTrace.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build CaseTrace.slnx --configuration Release --no-restore
+
+      # Integration tests will start their own throwaway PostgreSQL (Testcontainers).
+      - name: Test
+        run: dotnet test CaseTrace.slnx --configuration Release --no-build --logger "console;verbosity=normal"
+
+      # Checks compose.yaml is valid, using a throwaway password.
+      - name: Validate compose.yaml
+        working-directory: .
+        run: docker compose config --quiet
+        env:
+          POSTGRES_PASSWORD: ci-only-not-a-secret
