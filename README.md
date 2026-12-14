@@ -33,6 +33,7 @@ All cases are fictional or training cases. CaseTrace is not for real people or r
 | Hunches can never outrank hard evidence | [`Observations_are_capped_so_hunches_cannot_outrank_hard_evidence`](api/CaseTrace.Tests/Domain/SuspectScorerTests.cs) |
 | A suspect is not penalised when a witness and CCTV disagree | [`Contradiction_without_the_suspects_own_statement_adds_no_points`](api/CaseTrace.Tests/Domain/SuspectScorerTests.cs) |
 | Equal scores share a rank | [`Equal_totals_share_a_rank`](api/CaseTrace.Tests/Domain/SuspectScorerTests.cs) |
+| Withdrawn evidence also withdraws the placements it produced | [`Withdrawing_evidence_also_withdraws_the_placements_that_came_from_it`](api/CaseTrace.Tests/Domain/CaseAnalyzerTests.cs) |
 
 Run them all with `dotnet test` in `api/`. CI runs them on every push.
 
