@@ -114,6 +114,13 @@ public sealed class CaseItemsController(CaseTraceDbContext db, TimeProvider cloc
             return Problem(statusCode: StatusCodes.Status400BadRequest,
                 title: "End must be after start.", detail: "Time windows are [start, end). See decision 0001.");
 
+        if (await db.Placements.AnyAsync(p =>
+                p.CaseId == caseId && p.SuspectId == request.SuspectId &&
+                p.LocationId == request.LocationId && p.StartUtc == start && p.EndUtc == end &&
+                p.Source == request.Source && p.EvidenceId == request.EvidenceId))
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "This placement has already been recorded.");
+
         var placement = new PlacementEntity
         {
             Id = Guid.NewGuid(), CaseId = caseId,

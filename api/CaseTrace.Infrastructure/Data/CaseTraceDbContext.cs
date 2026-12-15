@@ -96,6 +96,10 @@ public class CaseTraceDbContext : DbContext
                     "\"EndUtc\" > \"StartUtc\""));
             entity.Property(p => p.Source).HasConversion<string>().HasMaxLength(32);
             entity.Property(p => p.Note).HasMaxLength(1000);
+            // The same claim cannot be recorded twice (a double-click must not double a score).
+            entity.HasIndex(p => new { p.SuspectId, p.LocationId, p.StartUtc, p.EndUtc, p.Source, p.EvidenceId })
+                .IsUnique()
+                .AreNullsDistinct(false);
             entity.HasOne<Case>().WithMany()
                 .HasForeignKey(p => p.CaseId)
                 .OnDelete(DeleteBehavior.Cascade);

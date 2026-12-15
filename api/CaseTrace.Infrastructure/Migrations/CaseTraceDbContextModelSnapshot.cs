@@ -174,7 +174,10 @@ namespace CaseTrace.Infrastructure.Migrations
 
                     b.HasIndex("LocationId");
 
-                    b.HasIndex("SuspectId");
+                    b.HasIndex("SuspectId", "LocationId", "StartUtc", "EndUtc", "Source", "EvidenceId")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("SuspectId", "LocationId", "StartUtc", "EndUtc", "Source", "EvidenceId"), false);
 
                     b.ToTable("Placements", null, t =>
                         {
