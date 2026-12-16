@@ -36,13 +36,62 @@ jobs:
       - name: Build
         run: dotnet build CaseTrace.slnx --configuration Release --no-restore
 
-      # Integration tests will start their own throwaway PostgreSQL (Testcontainers).
+      # Includes the OpenAPI drift test: openapi/v1.json must match the running API.
       - name: Test
         run: dotnet test CaseTrace.slnx --configuration Release --no-build --logger "console;verbosity=normal"
 
-      # Checks compose.yaml is valid, using a throwaway password.
       - name: Validate compose.yaml
         working-directory: .
         run: docker compose config --quiet
         env:
           POSTGRES_PASSWORD: ci-only-not-a-secret
+
+  frontend:
+    name: Frontend (type drift, lint, types, Vitest in two time zones, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      # The client types are generated from the committed openapi/v1.json.
+      # Any difference from the committed file fails the job.
+      - name: API types match openapi/v1.json (type drift)
+        run: |
+          npm run generate:api
+          if ! git diff --exit-code -- src/lib/schema.d.ts; then
+            echo "::error file=web/src/lib/schema.d.ts::Generated types differ from openapi/v1.json. Run 'npm run generate:api' in web and commit src/lib/schema.d.ts."
+            exit 1
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # CI runs in UTC; users are in Johannesburg. Dates must be right in both.
+      - name: Vitest, TZ=UTC
+        run: npx vitest run
+        env:
+          TZ: UTC
+
+      - name: Vitest, TZ=Africa/Johannesburg
+        run: npx vitest run
+        env:
+          TZ: Africa/Johannesburg
+
+      - name: Build
+        run: npm run build
+
+      - name: Dependency audit
+        run: npm audit --audit-level=low
