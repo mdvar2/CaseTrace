@@ -46,6 +46,10 @@ jobs:
         env:
           POSTGRES_PASSWORD: ci-only-not-a-secret
 
+      - name: Build Docker image
+        working-directory: .
+        run: docker build --tag casetrace-api:ci .
+
   frontend:
     name: Frontend (type drift, lint, types, Vitest in two time zones, build)
     runs-on: ubuntu-latest
