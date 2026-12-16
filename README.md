@@ -2,6 +2,10 @@
 
 [![CaseTrace CI](https://github.com/mdvar2/CaseTrace/actions/workflows/ci.yml/badge.svg)](https://github.com/mdvar2/CaseTrace/actions/workflows/ci.yml)
 
+**Live:** [case-trace-six.vercel.app](https://case-trace-six.vercel.app) · API: [casetrace-api-3jd7.onrender.com/api/v1/cases](https://casetrace-api-3jd7.onrender.com/api/v1/cases)
+
+> The API runs on Render's free tier and sleeps after 15 minutes without traffic. The first request after that takes about a minute while it wakes up.
+
 CaseTrace is a detective case app inspired by true crime and *The Mentalist*. Users build a
 case (suspects, evidence, witness statements and behavioural observations) and link everything
 together. The app finds where stories contradict the facts and ranks the suspects, and every
@@ -34,18 +38,28 @@ All cases are fictional or training cases. CaseTrace is not for real people or r
 | A suspect is not penalised when a witness and CCTV disagree | [`Contradiction_without_the_suspects_own_statement_adds_no_points`](api/CaseTrace.Tests/Domain/SuspectScorerTests.cs) |
 | Equal scores share a rank | [`Equal_totals_share_a_rank`](api/CaseTrace.Tests/Domain/SuspectScorerTests.cs) |
 | Withdrawn evidence also withdraws the placements it produced | [`Withdrawing_evidence_also_withdraws_the_placements_that_came_from_it`](api/CaseTrace.Tests/Domain/CaseAnalyzerTests.cs) |
+| The committed API contract matches the running API | [`Committed_openapi_matches_the_running_api`](api/CaseTrace.Tests/Api/OpenApiContractTests.cs) |
+| Dates are shown in South African time, in both UTC and Johannesburg | [`time.test.ts`](web/src/lib/time.test.ts) (CI runs it with `TZ=UTC` and `TZ=Africa/Johannesburg`) |
 
-Run them all with `dotnet test` in `api/`. CI runs them on every push.
+Run the API tests with `dotnet test` in `api/`, and the web tests with `npm test` in `web/`. CI runs them all on every push.
 
 ## Run it locally
 
-Requirements: .NET SDK 10.0.401 and Docker Desktop.
+Requirements: .NET SDK 10.0.401, Node 24 and Docker Desktop.
 
 ```bash
 cp .env.example .env          # then set your own POSTGRES_PASSWORD
 docker compose up -d          # PostgreSQL 17 on 127.0.0.1:5433
+
 cd api
-dotnet test
+dotnet user-secrets set "ConnectionStrings:CaseTraceDb" "Host=localhost;Port=5433;Database=casetrace;Username=casetrace;Password=<your password>" --project CaseTrace.Api
+dotnet tool restore
+dotnet ef database update --project CaseTrace.Infrastructure --startup-project CaseTrace.Api
+dotnet run --project CaseTrace.Api    # API on http://localhost:5196 (Scalar at /scalar)
+
+cd ../web                             # in a second terminal
+npm ci
+npm run dev                           # website on http://localhost:3000
 ```
 
 ## Project layout
@@ -56,6 +70,17 @@ dotnet test
 | `api/CaseTrace.Infrastructure` | Database access (EF Core and PostgreSQL) |
 | `api/CaseTrace.Api` | HTTP controllers and API documentation |
 | `api/CaseTrace.Tests` | Tests, including every proof above |
+| `openapi/v1.json` | The API contract. The web client's types are generated from it. |
 | `web/` | Next.js frontend |
 | `docs/decisions/` | [Decision records](docs/decisions/) |
 | `docs/ai-log.md` | [AI use log](docs/ai-log.md) |
+
+## Deployment
+
+| Part | Host | Notes |
+|---|---|---|
+| Next.js web | Vercel (Hobby) | Root directory `web`. `API_BASE_URL` points at the API; Next rewrites `/api/v1/*` to it, so the browser never needs CORS. |
+| ASP.NET Core API | Render (Free, Docker, Frankfurt) | Built from the root `Dockerfile`. `ConnectionStrings__CaseTraceDb` and `PORT=8080` are set in Render, never in Git. |
+| PostgreSQL | Neon (Free, Frankfurt) | Migrations applied from a laptop with `dotnet ef database update --connection "..."`. |
+
+Every push to `main` redeploys the web app and the API.
