@@ -872,7 +872,14 @@
         }
       },
       "EvidenceKind": {
-        "type": "integer"
+        "enum": [
+          "Forensic",
+          "Cctv",
+          "Digital",
+          "Physical",
+          "WitnessStatement",
+          "Observation"
+        ]
       },
       "EvidenceLinkDto": {
         "required": [
@@ -896,7 +903,10 @@
         }
       },
       "LinkType": {
-        "type": "integer"
+        "enum": [
+          "Implicates",
+          "Exonerates"
+        ]
       },
       "LocationDto": {
         "required": [
@@ -970,7 +980,11 @@
         }
       },
       "PlacementSource": {
-        "type": "integer"
+        "enum": [
+          "HardEvidence",
+          "WitnessStatement",
+          "SuspectStatement"
+        ]
       },
       "ScoreReasonDto": {
         "required": [

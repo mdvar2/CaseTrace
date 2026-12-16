@@ -494,7 +494,8 @@ export interface components {
             recordedAtUtc: string;
             links: components["schemas"]["EvidenceLinkDto"][];
         };
-        EvidenceKind: number;
+        /** @enum {unknown} */
+        EvidenceKind: "Forensic" | "Cctv" | "Digital" | "Physical" | "WitnessStatement" | "Observation";
         EvidenceLinkDto: {
             /** Format: uuid */
             id: string;
@@ -502,7 +503,8 @@ export interface components {
             suspectId: string;
             type: components["schemas"]["LinkType"];
         };
-        LinkType: number;
+        /** @enum {unknown} */
+        LinkType: "Implicates" | "Exonerates";
         LocationDto: {
             /** Format: uuid */
             id: string;
@@ -525,7 +527,8 @@ export interface components {
             note: null | string;
             isWithdrawn: boolean;
         };
-        PlacementSource: number;
+        /** @enum {unknown} */
+        PlacementSource: "HardEvidence" | "WitnessStatement" | "SuspectStatement";
         ScoreReasonDto: {
             /** Format: int32 */
             points: number | string;
