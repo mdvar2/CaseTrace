@@ -7,7 +7,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { buttonClass, inputClass } from "./case-forms";
+import { AuthHero } from "./auth-hero";
+
+const fieldClass =
+  "w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/60";
+const linkClass =
+  "font-medium text-cyan-400 underline underline-offset-2 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-sm";
 
 const authSchema = z.object({
   email: z.email("Enter a valid email address."),
@@ -38,35 +43,70 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const isLogin = mode === "login";
 
   return (
-    <main className="mx-auto max-w-sm space-y-6 p-6">
-      <header>
-        <h1 className="text-3xl font-bold">CaseTrace</h1>
-        <p className="text-neutral-500">{isLogin ? "Sign in to your cases." : "Create an account."}</p>
-      </header>
-      <form onSubmit={form.handleSubmit((v) => submit.mutate(v))} className="space-y-2">
-        <input {...form.register("email")} type="email" autoComplete="email" placeholder="Email" aria-label="Email" className={inputClass} />
-        {errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}
-        <input
-          {...form.register("password")}
-          type="password"
-          autoComplete={isLogin ? "current-password" : "new-password"}
-          placeholder="Password (at least 8 characters)"
-          aria-label="Password"
-          className={inputClass}
-        />
-        {errors.password && <p className="text-xs text-red-600">{errors.password.message}</p>}
-        <button type="submit" disabled={submit.isPending} className={buttonClass}>
-          {isLogin ? "Sign in" : "Create account"}
-        </button>
-        {submit.error && <p role="alert" className="text-sm text-red-600">{submit.error.message}</p>}
-      </form>
-      <p className="text-sm">
-        {isLogin ? (
-          <>No account yet? <Link href="/register" className="underline">Create one</Link></>
-        ) : (
-          <>Already have an account? <Link href="/login" className="underline">Sign in</Link></>
-        )}
-      </p>
-    </main>
+    <div
+      className="min-h-screen bg-slate-950 text-slate-100"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px)",
+        backgroundSize: "32px 32px",
+      }}
+    >
+      <main className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-12 md:grid-cols-2">
+        <div className="order-2 md:order-1">
+          <AuthHero />
+        </div>
+        <section className="order-1 w-full max-w-sm justify-self-center rounded-xl border border-slate-700 bg-slate-900/80 p-8 shadow-xl md:order-2">
+          <header className="mb-6">
+            <h1 className="text-2xl font-semibold text-slate-50">{isLogin ? "Sign in" : "Create an account"}</h1>
+            <p className="mt-1 text-sm text-slate-400">Open your case files.</p>
+          </header>
+          <form onSubmit={form.handleSubmit((v) => submit.mutate(v))} className="space-y-4">
+            <div className="space-y-1">
+              <label htmlFor="auth-email" className="block text-sm font-medium text-slate-300">
+                Email
+              </label>
+              <input
+                {...form.register("email")}
+                id="auth-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                className={fieldClass}
+              />
+              {errors.email && <p className="text-xs text-red-400">{errors.email.message}</p>}
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="auth-password" className="block text-sm font-medium text-slate-300">
+                Password
+              </label>
+              <input
+                {...form.register("password")}
+                id="auth-password"
+                type="password"
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                placeholder="At least 8 characters"
+                className={fieldClass}
+              />
+              {errors.password && <p className="text-xs text-red-400">{errors.password.message}</p>}
+            </div>
+            <button
+              type="submit"
+              disabled={submit.isPending}
+              className="w-full rounded-md bg-cyan-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:opacity-50"
+            >
+              {isLogin ? "Sign in" : "Create account"}
+            </button>
+            {submit.error && <p role="alert" className="text-sm text-red-400">{submit.error.message}</p>}
+          </form>
+          <p className="mt-6 text-sm text-slate-400">
+            {isLogin ? (
+              <>No account yet? <Link href="/register" className={linkClass}>Create one</Link></>
+            ) : (
+              <>Already have an account? <Link href="/login" className={linkClass}>Sign in</Link></>
+            )}
+          </p>
+        </section>
+      </main>
+    </div>
   );
 }
