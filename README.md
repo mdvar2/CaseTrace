@@ -2,7 +2,7 @@
 
 [![CaseTrace CI](https://github.com/mdvar2/CaseTrace/actions/workflows/ci.yml/badge.svg)](https://github.com/mdvar2/CaseTrace/actions/workflows/ci.yml)
 
-**Live:** [case-trace-six.vercel.app](https://case-trace-six.vercel.app) · API: [casetrace-api-3jd7.onrender.com/api/v1/cases](https://casetrace-api-3jd7.onrender.com/api/v1/cases)
+**Live:** [case-trace-six.vercel.app](https://case-trace-six.vercel.app) · API: [casetrace-api-3jd7.onrender.com/health](https://casetrace-api-3jd7.onrender.com/health) (case endpoints need sign-in)
 
 > The API runs on Render's free tier and sleeps after 15 minutes without traffic. The first request after that takes about a minute while it wakes up.
 
