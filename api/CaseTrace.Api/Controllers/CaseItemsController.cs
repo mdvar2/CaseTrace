@@ -134,6 +134,18 @@ public sealed class CaseItemsController(CaseTraceDbContext db, TimeProvider cloc
         return StatusCode(StatusCodes.Status201Created, placement.ToDto());
     }
 
+    /// <summary>A wrong placement is withdrawn, not edited or deleted, so the record of what was claimed stays.</summary>
+    [HttpPost("placements/{placementId:guid}/withdraw")]
+    public async Task<IActionResult> WithdrawPlacement(Guid caseId, Guid placementId)
+    {
+        var placement = await db.Placements.FirstOrDefaultAsync(p => p.Id == placementId && p.CaseId == caseId);
+        if (placement is null) return NotFoundProblem("Placement not found in this case.");
+
+        placement.IsWithdrawn = true;
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
     private Task<bool> CaseExists(Guid caseId) => db.Cases.AnyAsync(c => c.Id == caseId);
 
     private ObjectResult NotFoundProblem(string title) =>

@@ -13,6 +13,10 @@ import {
   LinkEvidenceForm,
   sourceLabel,
   WithdrawEvidenceButton,
+  DeleteCaseButton,
+  WithdrawPlacementButton,
+  
+
 } from "@/components/case-forms";
 import { api, problem } from "@/lib/api";
 import { formatSast, formatSastTime } from "@/lib/time";
@@ -58,6 +62,8 @@ export default function CasePage() {
         <h1 className="text-3xl font-bold">{c.case.title}</h1>
         {c.case.summary && <p className="text-neutral-600">{c.case.summary}</p>}
         <p className="text-xs text-neutral-500">Opened {formatSast(c.case.createdAtUtc)}</p>
+        <div className="mt-2"><DeleteCaseButton caseId={caseId} /></div>
+        
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -93,6 +99,7 @@ export default function CasePage() {
 
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">Evidence and statements</h2>
+            <p className="text-xs text-neutral-500">Made a mistake? Withdraw it and add the correct one. Withdrawn items stay on record, but the analysis ignores them.</p>
             <ul className="space-y-3">
               {c.evidence.map((e) => (
                 <li key={e.id} className={`rounded-md border border-neutral-200 p-3 text-sm ${e.isWithdrawn ? "opacity-50" : ""}`}>
@@ -130,12 +137,15 @@ export default function CasePage() {
 
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">Timeline (placements)</h2>
+            <p className="text-xs text-neutral-500">Made a mistake? Withdraw it and add the correct one. Withdrawn items stay on record, but the analysis ignores them.</p>
             <ul className="space-y-1 text-sm">
               {c.placements.map((p) => (
                 <li key={p.id} className={p.isWithdrawn ? "line-through opacity-50" : ""}>
                   <strong>{suspectName.get(p.suspectId)}</strong> at {locationName.get(p.locationId)},{" "}
                   {formatSast(p.startUtc)} to {formatSastTime(p.endUtc)}{" "}
                   <span className="text-neutral-500">({sourceLabel[p.source] ?? p.source})</span>
+                    {!p.isWithdrawn && <WithdrawPlacementButton caseId={caseId} placementId={p.id} />}
+                  
                 </li>
               ))}
             </ul>

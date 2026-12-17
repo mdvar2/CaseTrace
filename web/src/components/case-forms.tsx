@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api, problem, type Schemas } from "@/lib/api";
 import { sastInputToIso } from "@/lib/time";
+import { useRouter } from "next/navigation";
 
 export const inputClass = "w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm";
 export const buttonClass =
@@ -368,5 +369,60 @@ export function AddPlacementForm({
       </button>
       <ServerError error={save.error} />
     </form>
+  );
+}
+
+
+// ===== Corrections =====
+
+export function WithdrawPlacementButton({ caseId, placementId }: { caseId: string; placementId: string }) {
+  const refresh = useRefreshCase(caseId);
+  const withdraw = useMutation({
+    mutationFn: async () => {
+      const { error } = await api.POST("/api/v1/cases/{caseId}/placements/{placementId}/withdraw", {
+        params: { path: { caseId, placementId } },
+      });
+      if (error) throw problem(error);
+    },
+    onSuccess: refresh,
+  });
+
+  return (
+    <button
+      type="button"
+      onClick={() => withdraw.mutate()}
+      disabled={withdraw.isPending}
+      className="ml-2 rounded-md border border-neutral-300 px-2 py-0.5 text-xs"
+    >
+      Withdraw
+    </button>
+  );
+}
+
+export function DeleteCaseButton({ caseId }: { caseId: string }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: async () => {
+      const { error } = await api.DELETE("/api/v1/cases/{caseId}", { params: { path: { caseId } } });
+      if (error) throw problem(error);
+    },
+    onSuccess: async () => {
+      router.push("/");
+      await queryClient.invalidateQueries({ queryKey: ["cases"] });
+    },
+  });
+
+  return (
+    <button
+      type="button"
+      disabled={remove.isPending}
+      onClick={() => {
+        if (window.confirm("Delete this case and everything in it? This cannot be undone.")) remove.mutate();
+      }}
+      className="rounded-md border border-red-600 px-3 py-1 text-xs text-red-600"
+    >
+      Delete case
+    </button>
   );
 }

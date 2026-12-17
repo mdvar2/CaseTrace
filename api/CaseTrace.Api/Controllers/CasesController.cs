@@ -66,6 +66,20 @@ public sealed class CasesController(CaseTraceDbContext db, TimeProvider clock) :
             placements.Select(p => p.ToDto()).ToList());
     }
 
+    /// <summary>Deletes a whole case and everything in it (for duplicates and test cases).</summary>
+    [HttpDelete("{caseId:guid}")]
+    public async Task<IActionResult> Delete(Guid caseId)
+    {
+        var entity = await db.Cases.FirstOrDefaultAsync(c => c.Id == caseId);
+        if (entity is null)
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Case not found.");
+
+        // The database cascades the delete to suspects, locations, evidence, links and placements.
+        db.Cases.Remove(entity);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
     /// <summary>Contradictions in the timeline and every suspect's explained score.</summary>
     [HttpGet("{caseId:guid}/analysis")]
     public async Task<ActionResult<CaseAnalysisDto>> Analysis(Guid caseId)
