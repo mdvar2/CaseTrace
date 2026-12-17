@@ -1,4 +1,5 @@
 "use client";
+"use no memo"; // React Hook Form keeps its own state; the React Compiler's memoising showed stale errors and values.
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
