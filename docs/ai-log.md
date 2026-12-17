@@ -8,6 +8,7 @@
   explainable scoring) and drafting the tests first, then the code.
 - Debugging build, CI and deployment errors (Neon, Render, Vercel).
 - Copilot agent mode, with a written spec, for the withdrawn-evidence fix and the rename feature.
+- Claude in VS Code, with a written spec limited to named files and "visual change only", for the sign-in page and signed-in page restyle. I reviewed it in the browser and ran lint, typecheck, tests and build before committing.
 - A generated PowerShell script for sign-in and case membership, which I ran, built and tested myself.
 
 ## What I kept
@@ -69,7 +70,18 @@
    Compose file used port 5432, which was taken on my laptop, so I made the port configurable
    and used 5433.
 
-## Mistakes I made and fixed
-- I pasted a Neon connection string with its password into an AI chat. I treated it as leaked
+9. **What it suggested:** A full-width visual timeline on the case page, one bar per placement.
+   **Why I rejected it:** In my dark-mode browser it showed a white strip and a scrollbar, and I
+   preferred the existing layout. It also added a second view of data the page already showed.
+   **What I did instead:** Reverted it before committing and restyled the existing panels
+   instead: stat tiles, score bars and colour badges for evidence types.
+
+10. **What it suggested:** A sign-in page preview using Thabo, the Tavern and the Garage.
+    **Why it was wrong:** The preview is static and fictional, but those are the names in my
+    real demo case, so a signed-out visitor could think case data was leaking.
+    **What I did instead:** Changed the preview to Suspect A, Suspect B, Bar and Depot.
+
+## Mistakes I made and fixed- I pasted a Neon connection string with its password into an AI chat. I treated it as leaked
   and reset the password straight away.
 - Neon created Postgres 18 while my local database is 17. Migrations were checked on both.
+- Changing the health check path in Render redeployed my old commit, which had no /health endpoint, so the deploy timed out. Render kept the previous version running; I deployed the merged commit by hand.

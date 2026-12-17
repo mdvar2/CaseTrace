@@ -90,7 +90,7 @@ npm run dev                           # website on http://localhost:3000
 
 | Part | Host | Notes |
 |---|---|---|
-| Next.js web | Vercel (Hobby) | Root directory `web`. `API_BASE_URL` points at the API; Next rewrites `/api/v1/*` to it, so the browser never needs CORS. |
+| Next.js web | Vercel (Hobby) | Root directory `web`. `API_BASE_URL` points at the API; `src/proxy.ts` forwards `/api/v1/*` to it with the sign-in token from the httpOnly cookie, so the browser never needs CORS and never sees the token. |
 | ASP.NET Core API | Render (Free, Docker, Frankfurt) | Built from the root `Dockerfile`. `ConnectionStrings__CaseTraceDb`, `Jwt__SigningKey` and `PORT=8080` are set in Render, never in Git. Health check: `/health`. |
 | PostgreSQL | Neon (Free, Frankfurt) | Migrations applied from a laptop with `dotnet ef database update --connection "..."`. |
 
