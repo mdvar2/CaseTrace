@@ -18,6 +18,8 @@ public sealed record CreateSuspectRequest(
 public sealed record CreateLocationRequest(
     [Required, MaxLength(200)] string Name);
 
+public sealed record RenameRequest([Required, MaxLength(200)] string Name);
+
 public sealed record CreateEvidenceRequest(
     [Required] EvidenceKind? Kind,
     [Required, MaxLength(200)] string Label,

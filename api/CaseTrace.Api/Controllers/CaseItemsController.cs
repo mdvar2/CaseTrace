@@ -45,6 +45,35 @@ public sealed class CaseItemsController(CaseTraceDbContext db, TimeProvider cloc
         return StatusCode(StatusCodes.Status201Created, location.ToDto());
     }
 
+    /// <summary>Locations and suspects are names on a list, not claims, so they may be renamed.</summary>
+    [HttpPut("locations/{locationId:guid}")]
+    public async Task<ActionResult<LocationDto>> RenameLocation(Guid caseId, Guid locationId, RenameRequest request)
+    {
+        var location = await db.Locations.FirstOrDefaultAsync(l => l.Id == locationId && l.CaseId == caseId);
+        if (location is null) return NotFoundProblem("Location not found in this case.");
+
+        var name = request.Name.Trim();
+        var lower = name.ToLower();
+        if (await db.Locations.AnyAsync(l => l.CaseId == caseId && l.Id != locationId && l.Name.ToLower() == lower))
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "A location with this name already exists in this case.");
+
+        location.Name = name;
+        await db.SaveChangesAsync();
+        return location.ToDto();
+    }
+
+    [HttpPut("suspects/{suspectId:guid}")]
+    public async Task<ActionResult<SuspectDto>> RenameSuspect(Guid caseId, Guid suspectId, RenameRequest request)
+    {
+        var suspect = await db.Suspects.FirstOrDefaultAsync(s => s.Id == suspectId && s.CaseId == caseId);
+        if (suspect is null) return NotFoundProblem("Suspect not found in this case.");
+
+        suspect.Name = request.Name.Trim();
+        await db.SaveChangesAsync();
+        return suspect.ToDto();
+    }
+
     [HttpPost("evidence")]
     public async Task<ActionResult<EvidenceDto>> AddEvidence(Guid caseId, CreateEvidenceRequest request)
     {

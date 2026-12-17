@@ -7,6 +7,11 @@ Evidence and placements cannot be edited or deleted. A wrong one is withdrawn an
 correct one is added. Withdrawn items stay visible (crossed out), and every rule ignores
 them. A whole case can be deleted, for duplicates and test cases.
 
+Locations and suspects can be renamed. They are names on a list, not claims, and
+placements point to them by id, so a rename cannot create or hide a contradiction.
+The screen uses the same withdrawal rule as the analysis: a placement whose evidence was
+withdrawn is shown crossed out, and withdrawn evidence cannot be picked as a source.
+
 ## Options weighed
 1. **Edit in place**: quick to fix a typo, but the case history silently changes. Nobody
    can see that a claim was ever different.
@@ -22,6 +27,6 @@ touched one controller, one component file and one page.
 
 ## Cost
 - A typo in a label needs a withdraw and a re-add instead of a quick edit.
-- Suspect and location names cannot be changed yet. That is a "next step".
+- Found in manual testing: two evidence items with the same label let a placement be linked to the withdrawn one by mistake. Hiding withdrawn evidence as a source fixed it.
 - Re-adding exactly the same placement after withdrawing it is refused (409), because the
   unique rule still counts the withdrawn one.

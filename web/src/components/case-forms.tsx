@@ -358,7 +358,7 @@ export function AddPlacementForm({
       </select>
       <select {...form.register("evidenceId")} aria-label="Comes from evidence" className={inputClass}>
         <option value="">Not from a piece of evidence</option>
-        {evidence.map((e) => (
+        {evidence.filter((e) => !e.isWithdrawn).map((e) => (
           <option key={e.id} value={e.id}>
             From: {e.label}
           </option>
@@ -397,6 +397,54 @@ export function WithdrawPlacementButton({ caseId, placementId }: { caseId: strin
     >
       Withdraw
     </button>
+  );
+}
+
+/** Locations and suspects are names on a list, not claims, so they may be renamed. */
+export function RenameButton({
+  caseId,
+  kind,
+  id,
+  currentName,
+}: {
+  caseId: string;
+  kind: "location" | "suspect";
+  id: string;
+  currentName: string;
+}) {
+  const refresh = useRefreshCase(caseId);
+  const rename = useMutation({
+    mutationFn: async (name: string) => {
+      const { error } =
+        kind === "location"
+          ? await api.PUT("/api/v1/cases/{caseId}/locations/{locationId}", {
+              params: { path: { caseId, locationId: id } },
+              body: { name },
+            })
+          : await api.PUT("/api/v1/cases/{caseId}/suspects/{suspectId}", {
+              params: { path: { caseId, suspectId: id } },
+              body: { name },
+            });
+      if (error) throw problem(error);
+    },
+    onSuccess: refresh,
+  });
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          const name = window.prompt(`Rename ${kind}`, currentName)?.trim();
+          if (name && name !== currentName) rename.mutate(name);
+        }}
+        disabled={rename.isPending}
+        className="ml-2 rounded-md border border-neutral-300 px-2 py-0.5 text-xs"
+      >
+        Rename
+      </button>
+      {rename.error && <span role="alert" className="ml-2 text-xs text-red-600">{rename.error.message}</span>}
+    </>
   );
 }
 

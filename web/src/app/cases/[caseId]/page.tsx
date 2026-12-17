@@ -15,8 +15,7 @@ import {
   WithdrawEvidenceButton,
   DeleteCaseButton,
   WithdrawPlacementButton,
-  
-
+  RenameButton,
 } from "@/components/case-forms";
 import { api, problem } from "@/lib/api";
 import { formatSast, formatSastTime } from "@/lib/time";
@@ -54,6 +53,7 @@ export default function CasePage() {
   const c = details.data;
   const suspectName = new Map(c.suspects.map((s) => [s.id, s.name]));
   const locationName = new Map(c.locations.map((l) => [l.id, l.name]));
+  const withdrawnEvidence = new Set(c.evidence.filter((e) => e.isWithdrawn).map((e) => e.id));
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-6">
@@ -81,6 +81,7 @@ export default function CasePage() {
                 <li key={s.id}>
                   <strong>{s.name}</strong>
                   {s.description && <span className="text-neutral-500"> - {s.description}</span>}
+                  <RenameButton caseId={caseId} kind="suspect" id={s.id} currentName={s.name} />
                 </li>
               ))}
             </ul>
@@ -91,7 +92,10 @@ export default function CasePage() {
             <h2 className="text-lg font-semibold">Locations</h2>
             <ul className="text-sm">
               {c.locations.map((l) => (
-                <li key={l.id}>{l.name}</li>
+                <li key={l.id}>
+                  {l.name}
+                  <RenameButton caseId={caseId} kind="location" id={l.id} currentName={l.name} />
+                </li>
               ))}
             </ul>
             <AddLocationForm caseId={caseId} />
@@ -139,15 +143,17 @@ export default function CasePage() {
             <h2 className="text-lg font-semibold">Timeline (placements)</h2>
             <p className="text-xs text-neutral-500">Made a mistake? Withdraw it and add the correct one. Withdrawn items stay on record, but the analysis ignores them.</p>
             <ul className="space-y-1 text-sm">
-              {c.placements.map((p) => (
-                <li key={p.id} className={p.isWithdrawn ? "line-through opacity-50" : ""}>
-                  <strong>{suspectName.get(p.suspectId)}</strong> at {locationName.get(p.locationId)},{" "}
-                  {formatSast(p.startUtc)} to {formatSastTime(p.endUtc)}{" "}
-                  <span className="text-neutral-500">({sourceLabel[p.source] ?? p.source})</span>
-                    {!p.isWithdrawn && <WithdrawPlacementButton caseId={caseId} placementId={p.id} />}
-                  
-                </li>
-              ))}
+              {c.placements.map((p) => {
+                const withdrawn = p.isWithdrawn || (p.evidenceId != null && withdrawnEvidence.has(p.evidenceId));
+                return (
+                  <li key={p.id} className={withdrawn ? "line-through opacity-50" : ""}>
+                    <strong>{suspectName.get(p.suspectId)}</strong> at {locationName.get(p.locationId)},{" "}
+                    {formatSast(p.startUtc)} to {formatSastTime(p.endUtc)}{" "}
+                    <span className="text-neutral-500">({sourceLabel[p.source] ?? p.source})</span>
+                    {!withdrawn && <WithdrawPlacementButton caseId={caseId} placementId={p.id} />}
+                  </li>
+                );
+              })}
             </ul>
             {c.suspects.length > 0 && c.locations.length > 0 ? (
               <AddPlacementForm caseId={caseId} suspects={c.suspects} locations={c.locations} evidence={c.evidence} />
