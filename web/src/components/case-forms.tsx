@@ -9,9 +9,10 @@ import { api, problem, type Schemas } from "@/lib/api";
 import { sastInputToIso } from "@/lib/time";
 import { useRouter } from "next/navigation";
 
-export const inputClass = "w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm";
+export const inputClass =
+  "w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 [color-scheme:dark] placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/60";
 export const buttonClass =
-  "rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900";
+  "rounded-md bg-cyan-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:opacity-50";
 
 export const kindLabel: Record<string, string> = {
   Cctv: "CCTV",
@@ -39,12 +40,12 @@ function useRefreshCase(caseId: string) {
 }
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="text-xs text-red-600">{message}</p> : null;
+  return message ? <p className="text-xs text-red-400">{message}</p> : null;
 }
 
 function ServerError({ error }: { error: Error | null }) {
   return error ? (
-    <p role="alert" className="text-sm text-red-600">
+    <p role="alert" className="text-sm text-red-400">
       {error.message}
     </p>
   ) : null;
@@ -243,7 +244,7 @@ export function WithdrawEvidenceButton({ caseId, evidenceId }: { caseId: string;
       type="button"
       onClick={() => withdraw.mutate()}
       disabled={withdraw.isPending}
-      className="rounded-md border border-neutral-300 px-3 py-1 text-xs"
+      className="rounded-md border border-slate-600 px-3 py-1 text-xs text-slate-200 hover:border-cyan-500 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
     >
       Withdraw
     </button>
@@ -337,13 +338,13 @@ export function AddPlacementForm({
         ))}
       </select>
       <FieldError message={errors.locationId?.message} />
-      <p className="text-xs text-neutral-500">Times are South African time (SAST).</p>
+      <p className="text-xs text-slate-400">Times are South African time (SAST).</p>
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-sm">
+        <label className="text-sm text-slate-300">
           From
           <input type="datetime-local" {...form.register("start")} className={inputClass} />
         </label>
-        <label className="text-sm">
+        <label className="text-sm text-slate-300">
           To
           <input type="datetime-local" {...form.register("end")} className={inputClass} />
         </label>
@@ -393,7 +394,7 @@ export function WithdrawPlacementButton({ caseId, placementId }: { caseId: strin
       type="button"
       onClick={() => withdraw.mutate()}
       disabled={withdraw.isPending}
-      className="ml-2 rounded-md border border-neutral-300 px-2 py-0.5 text-xs"
+      className="ml-2 rounded-md border border-slate-600 px-2 py-0.5 text-xs text-slate-200 hover:border-cyan-500 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
     >
       Withdraw
     </button>
@@ -439,11 +440,11 @@ export function RenameButton({
           if (name && name !== currentName) rename.mutate(name);
         }}
         disabled={rename.isPending}
-        className="ml-2 rounded-md border border-neutral-300 px-2 py-0.5 text-xs"
+        className="ml-2 rounded-md border border-slate-600 px-2 py-0.5 text-xs text-slate-200 hover:border-cyan-500 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
       >
         Rename
       </button>
-      {rename.error && <span role="alert" className="ml-2 text-xs text-red-600">{rename.error.message}</span>}
+      {rename.error && <span role="alert" className="ml-2 text-xs text-red-400">{rename.error.message}</span>}
     </>
   );
 }
@@ -469,7 +470,7 @@ export function DeleteCaseButton({ caseId }: { caseId: string }) {
       onClick={() => {
         if (window.confirm("Delete this case and everything in it? This cannot be undone.")) remove.mutate();
       }}
-      className="rounded-md border border-red-600 px-3 py-1 text-xs text-red-600"
+      className="rounded-md border border-red-500 px-3 py-1 text-xs text-red-400 hover:bg-red-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
     >
       Delete case
     </button>

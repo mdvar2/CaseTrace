@@ -10,7 +10,9 @@ import { z } from "zod";
 import { buttonClass, inputClass } from "@/components/case-forms";
 import { api, problem } from "@/lib/api";
 import { formatSast } from "@/lib/time";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppShell } from "@/components/sign-out-button";
+
+const sectionHeading = "text-xs font-semibold uppercase tracking-widest text-slate-400";
 
 const caseSchema = z.object({
   title: z.string().trim().min(1, "Give the case a title.").max(200),
@@ -41,46 +43,49 @@ export default function Home() {
   });
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-6">
-      <header>
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">CaseTrace</h1>
-          <SignOutButton />
-        </div>
-        <p className="text-neutral-500">
-          Build a case, link the evidence, and find where the stories do not match. Fictional and training cases only.
-        </p>
-      </header>
+    <AppShell>
+      <main className="mx-auto max-w-3xl space-y-8 p-6">
+        <header>
+          <h1 className="sr-only">CaseTrace</h1>
+          <p className="text-slate-400">
+            Build a case, link the evidence, and find where the stories do not match. Fictional and training cases only.
+          </p>
+        </header>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">New case</h2>
-        <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="space-y-2">
-          <input {...form.register("title")} placeholder="Case title" aria-label="Case title" className={inputClass} />
-          {form.formState.errors.title && <p className="text-xs text-red-600">{form.formState.errors.title.message}</p>}
-          <textarea {...form.register("summary")} placeholder="What happened? (optional)" aria-label="Case summary" className={inputClass} rows={2} />
-          <button type="submit" disabled={create.isPending} className={buttonClass}>
-            Create case
-          </button>
-          {create.error && <p role="alert" className="text-sm text-red-600">{create.error.message}</p>}
-        </form>
-      </section>
+        <section className="space-y-3 rounded-xl border border-slate-700 bg-slate-900/80 p-5">
+          <h2 className={sectionHeading}>New case</h2>
+          <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="space-y-2">
+            <input {...form.register("title")} placeholder="Case title" aria-label="Case title" className={inputClass} />
+            {form.formState.errors.title && <p className="text-xs text-red-400">{form.formState.errors.title.message}</p>}
+            <textarea {...form.register("summary")} placeholder="What happened? (optional)" aria-label="Case summary" className={inputClass} rows={2} />
+            <button type="submit" disabled={create.isPending} className={buttonClass}>
+              Create case
+            </button>
+            {create.error && <p role="alert" className="text-sm text-red-400">{create.error.message}</p>}
+          </form>
+        </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Cases</h2>
-        {cases.isPending && <p>Loading cases...</p>}
-        {cases.isError && <p role="alert" className="text-red-600">{cases.error.message}</p>}
-        {cases.data?.length === 0 && <p className="text-neutral-500">No cases yet.</p>}
-        <ul className="space-y-2">
-          {cases.data?.map((c) => (
-            <li key={c.id}>
-              <Link href={`/cases/${c.id}`} className="block rounded-md border border-neutral-300 p-3 hover:bg-neutral-50 dark:hover:bg-neutral-900">
-                <span className="font-medium">{c.title}</span>
-                <span className="block text-xs text-neutral-500">Opened {formatSast(c.createdAtUtc)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+        <section className="space-y-3">
+          <h2 className={sectionHeading}>Cases</h2>
+          {cases.isPending && <p className="text-slate-400">Loading cases...</p>}
+          {cases.isError && <p role="alert" className="text-red-400">{cases.error.message}</p>}
+          {cases.data?.length === 0 && <p className="text-slate-400">No cases yet.</p>}
+          <ul className="space-y-3">
+            {cases.data?.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/cases/${c.id}`}
+                  className="block rounded-xl border border-l-4 border-slate-700 border-l-cyan-500 bg-slate-900/80 p-4 hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                >
+                  <span className="font-bold text-slate-50">{c.title}</span>
+                  {c.summary && <span className="mt-1 block text-sm text-slate-400">{c.summary}</span>}
+                  <span className="mt-2 block font-mono text-xs text-slate-500">Opened {formatSast(c.createdAtUtc)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </AppShell>
   );
 }
