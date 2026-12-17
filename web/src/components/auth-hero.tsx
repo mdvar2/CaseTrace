@@ -3,10 +3,10 @@
 type Node = { id: string; x: number; y: number; label: string; kind: "suspect" | "location" | "evidence" };
 
 const nodes: Node[] = [
-  { id: "thabo", x: 50, y: 50, label: "Thabo", kind: "suspect" },
-  { id: "lerato", x: 50, y: 135, label: "Lerato", kind: "suspect" },
-  { id: "tavern", x: 165, y: 30, label: "Tavern", kind: "location" },
-  { id: "garage", x: 165, y: 150, label: "Garage", kind: "location" },
+  { id: "thabo", x: 50, y: 50, label: "Suspect A", kind: "suspect" },
+  { id: "lerato", x: 50, y: 135, label: "Suspect B", kind: "suspect" },
+  { id: "tavern", x: 165, y: 30, label: "Bar", kind: "location" },
+  { id: "garage", x: 165, y: 150, label: "Depot", kind: "location" },
   { id: "phone", x: 165, y: 90, label: "Phone log", kind: "evidence" },
   { id: "witness", x: 275, y: 40, label: "Witness", kind: "evidence" },
   { id: "cctv", x: 275, y: 140, label: "CCTV", kind: "evidence" },
@@ -61,13 +61,13 @@ function TimelineTeaser() {
     <div aria-hidden="true" className="w-full max-w-md rounded-lg border border-slate-800 bg-slate-900/60 p-4 font-mono text-xs">
       <p className="mb-3 text-slate-400">Case 0417 · Saturday 20:00-22:00</p>
       <div className="flex gap-3">
-        <span className="w-12 shrink-0 pt-0.5 text-slate-200">Thabo</span>
+        <span className="w-12 shrink-0 pt-0.5 text-slate-200">Suspect A</span>
         <div className="relative h-12 flex-1">
           <div className="absolute inset-x-0 top-0 flex h-5 items-center rounded bg-amber-400/90 px-2 text-[10px] font-semibold text-amber-950">
-            Tavern (his alibi)
+            Bar (his alibi)
           </div>
           {/* CCTV puts him at the garage 21:05-21:25: 54% to 71% of the two-hour window. */}
-          <span className="absolute right-[48%] top-7 text-[10px] text-cyan-300">Garage (CCTV)</span>
+          <span className="absolute right-[48%] top-7 text-[10px] text-cyan-300">Depot (CCTV)</span>
           <div className="absolute left-[54%] top-7 h-5 w-[17%] rounded bg-cyan-400" />
           <div className="absolute -top-[3px] left-[calc(54%-3px)] h-[calc(3rem+6px)] w-[calc(17%+6px)] rounded border border-red-500" />
         </div>
