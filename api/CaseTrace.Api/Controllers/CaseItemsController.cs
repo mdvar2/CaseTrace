@@ -1,6 +1,8 @@
+using CaseTrace.Api.Auth;
 using CaseTrace.Api.DTOs;
 using CaseTrace.Domain.Entities;
 using CaseTrace.Infrastructure.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +11,8 @@ namespace CaseTrace.Api.Controllers;
 /// <summary>Everything that lives inside one case: suspects, locations, evidence, links, placements.</summary>
 [ApiController]
 [Route("api/v1/cases/{caseId:guid}")]
+[Authorize]
+[ServiceFilter(typeof(CaseMemberFilter))]
 public sealed class CaseItemsController(CaseTraceDbContext db, TimeProvider clock) : ControllerBase
 {
     [HttpPost("suspects")]

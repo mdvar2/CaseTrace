@@ -10,6 +10,7 @@ namespace CaseTrace.Tests.Api;
 /// This test fails if the running API and the committed file disagree.
 /// Run with UPDATE_OPENAPI=1 to rewrite the file, then commit it.
 /// </summary>
+[Collection(ApiHostCollection.Name)]
 public class OpenApiContractTests
 {
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
@@ -20,6 +21,8 @@ public class OpenApiContractTests
         // The API needs a connection string to start, but this test never touches the database.
         Environment.SetEnvironmentVariable(
             "ConnectionStrings__CaseTraceDb", "Host=localhost;Database=unused;Username=unused;Password=unused");
+
+        Environment.SetEnvironmentVariable("Jwt__SigningKey", ApiHostCollection.TestSigningKey);
 
         await using var baseFactory = new WebApplicationFactory<Program>();
         var factory = baseFactory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));

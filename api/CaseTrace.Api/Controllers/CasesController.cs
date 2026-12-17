@@ -1,8 +1,10 @@
+using CaseTrace.Api.Auth;
 using CaseTrace.Api.DTOs;
 using CaseTrace.Domain.Analysis;
 using CaseTrace.Domain.Entities;
 using CaseTrace.Domain.Timeline;
 using CaseTrace.Infrastructure.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,12 +12,17 @@ namespace CaseTrace.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/cases")]
+[Authorize]
+[ServiceFilter(typeof(CaseMemberFilter))]
 public sealed class CasesController(CaseTraceDbContext db, TimeProvider clock) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<CaseSummaryDto>>> List()
     {
+        // Only the cases this user is a member of.
+        var userId = User.GetUserId();
         var cases = await db.Cases.AsNoTracking()
+            .Where(c => db.CaseMembers.Any(m => m.CaseId == c.Id && m.UserId == userId))
             .OrderByDescending(c => c.CreatedAtUtc)
             .ToListAsync();
         return cases.Select(c => c.ToDto()).ToList();
@@ -32,6 +39,8 @@ public sealed class CasesController(CaseTraceDbContext db, TimeProvider clock) :
             CreatedAtUtc = clock.GetUtcNow(),
         };
         db.Cases.Add(entity);
+        // Whoever opens a case leads it.
+        db.CaseMembers.Add(new CaseMember { CaseId = entity.Id, UserId = User.GetUserId(), Role = CaseRoles.Lead });
         await db.SaveChangesAsync();
 
         return CreatedAtAction(nameof(Get), new { caseId = entity.Id }, entity.ToDto());

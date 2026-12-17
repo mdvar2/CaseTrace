@@ -16,10 +16,40 @@ public class CaseTraceDbContext : DbContext
     public DbSet<Evidence> Evidence => Set<Evidence>();
     public DbSet<EvidenceLinkEntity> EvidenceLinks => Set<EvidenceLinkEntity>();
     public DbSet<PlacementEntity> Placements => Set<PlacementEntity>();
+    public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<CaseMember> CaseMembers => Set<CaseMember>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // =====================================================
+        // USERS: one account per email (stored in lower case)
+        // =====================================================
+        modelBuilder.Entity<AppUser>(entity =>
+        {
+            entity.ToTable("Users");
+            entity.Property(u => u.Email).HasMaxLength(256);
+            entity.HasIndex(u => u.Email).IsUnique();
+            entity.Property(u => u.PasswordHash).HasMaxLength(512);
+        });
+
+        // =====================================================
+        // CASE MEMBERS: who may see a case (roles belong to the case)
+        // =====================================================
+        modelBuilder.Entity<CaseMember>(entity =>
+        {
+            entity.ToTable("CaseMembers");
+            entity.HasKey(m => new { m.CaseId, m.UserId });
+            entity.Property(m => m.Role).HasMaxLength(32);
+            entity.HasIndex(m => m.UserId);
+            entity.HasOne<Case>().WithMany()
+                .HasForeignKey(m => m.CaseId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<AppUser>().WithMany()
+                .HasForeignKey(m => m.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
         // =====================================================
         // CASES
