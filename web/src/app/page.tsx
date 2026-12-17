@@ -10,6 +10,7 @@ import { z } from "zod";
 import { buttonClass, inputClass } from "@/components/case-forms";
 import { api, problem } from "@/lib/api";
 import { formatSast } from "@/lib/time";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const caseSchema = z.object({
   title: z.string().trim().min(1, "Give the case a title.").max(200),
@@ -42,7 +43,10 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-6">
       <header>
-        <h1 className="text-3xl font-bold">CaseTrace</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">CaseTrace</h1>
+          <SignOutButton />
+        </div>
         <p className="text-neutral-500">
           Build a case, link the evidence, and find where the stories do not match. Fictional and training cases only.
         </p>

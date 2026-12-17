@@ -40,8 +40,11 @@ All cases are fictional or training cases. CaseTrace is not for real people or r
 | Withdrawn evidence also withdraws the placements it produced | [`Withdrawing_evidence_also_withdraws_the_placements_that_came_from_it`](api/CaseTrace.Tests/Domain/CaseAnalyzerTests.cs) |
 | The committed API contract matches the running API | [`Committed_openapi_matches_the_running_api`](api/CaseTrace.Tests/Api/OpenApiContractTests.cs) |
 | Dates are shown in South African time, in both UTC and Johannesburg | [`time.test.ts`](web/src/lib/time.test.ts) (CI runs it with `TZ=UTC` and `TZ=Africa/Johannesburg`) |
+| A case is private to its members: another user gets 404 on every endpoint, never 403 | [`Another_users_case_is_404_on_every_endpoint`](api/CaseTrace.Tests/Api/CaseAccessTests.cs) (real API and PostgreSQL via Testcontainers) |
+| Requests without a sign-in get 401 | [`Requests_without_a_token_get_401`](api/CaseTrace.Tests/Api/CaseAccessTests.cs) |
+| Sign-in does not reveal which emails have accounts | [`Wrong_password_and_unknown_email_get_the_same_answer`](api/CaseTrace.Tests/Api/CaseAccessTests.cs) |
 
-Run the API tests with `dotnet test` in `api/`, and the web tests with `npm test` in `web/`. CI runs them all on every push.
+The access tests start a throwaway PostgreSQL, so Docker must be running. Run the API tests with `dotnet test` in `api/`, and the web tests with `npm test` in `web/`. CI runs them all on every push.
 
 ## Run it locally
 
@@ -53,6 +56,7 @@ docker compose up -d          # PostgreSQL 17 on 127.0.0.1:5433
 
 cd api
 dotnet user-secrets set "ConnectionStrings:CaseTraceDb" "Host=localhost;Port=5433;Database=casetrace;Username=casetrace;Password=<your password>" --project CaseTrace.Api
+dotnet user-secrets set "Jwt:SigningKey" "<any random string of 32+ characters>" --project CaseTrace.Api
 dotnet tool restore
 dotnet ef database update --project CaseTrace.Infrastructure --startup-project CaseTrace.Api
 dotnet run --project CaseTrace.Api    # API on http://localhost:5196 (Scalar at /scalar)
@@ -75,12 +79,19 @@ npm run dev                           # website on http://localhost:3000
 | `docs/decisions/` | [Decision records](docs/decisions/) |
 | `docs/ai-log.md` | [AI use log](docs/ai-log.md) |
 
+## Sign-in and privacy
+
+- Users register and sign in with an email and password. Passwords are stored only as salted hashes (ASP.NET Core `PasswordHasher`).
+- The API issues a signed token (JWT, 8 hours) that carries only the user id. The website keeps it in an **httpOnly, SameSite=Lax, Secure** cookie, so browser JavaScript can never read it, and `src/proxy.ts` adds it to API calls on the server.
+- Roles belong to the case: whoever opens a case is its **Lead**. Every endpoint with a `{caseId}` runs one membership check (`CaseMemberFilter`); non-members get **404, never 403**, so a case's existence is not revealed.
+- Not yet built: an audit log of who changed what (see [decision 0006](docs/decisions/0006-access-control-and-audit.md)).
+
 ## Deployment
 
 | Part | Host | Notes |
 |---|---|---|
 | Next.js web | Vercel (Hobby) | Root directory `web`. `API_BASE_URL` points at the API; Next rewrites `/api/v1/*` to it, so the browser never needs CORS. |
-| ASP.NET Core API | Render (Free, Docker, Frankfurt) | Built from the root `Dockerfile`. `ConnectionStrings__CaseTraceDb` and `PORT=8080` are set in Render, never in Git. |
+| ASP.NET Core API | Render (Free, Docker, Frankfurt) | Built from the root `Dockerfile`. `ConnectionStrings__CaseTraceDb`, `Jwt__SigningKey` and `PORT=8080` are set in Render, never in Git. Health check: `/health`. |
 | PostgreSQL | Neon (Free, Frankfurt) | Migrations applied from a laptop with `dotnet ef database update --connection "..."`. |
 
 Every push to `main` redeploys the web app and the API.
